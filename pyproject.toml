@@ -5,7 +5,7 @@ build-backend = "poetry.core.masonry.api"
 [tool.poetry]
 name = "bandit-platform"
 version = "0.1.0"
-description = "Plataforma de experimentacao adaptativa (multi-armed bandit) - Datathon 7MLET, Grupo 96"
+description = "Adaptive experimentation platform: contextual multi-armed bandits (Thompson Sampling, LinUCB) with MLOps lifecycle and RAG policy assistant"
 readme = "README.md"
 license = "MIT"
 packages = [{include = "bandit_platform", from = "src"}]

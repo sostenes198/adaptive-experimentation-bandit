@@ -156,7 +156,7 @@ em `reports/algorithm-comparison.md`. Em seguida, aprovação humana e
 promoção a produção:
 
 ```bash
-poetry run bandit-cli approve --version-id thompson_sampling_80375476 --approver "Grupo 96" --reason "Politica ja validada nas Etapas 3-4 (reports/algorithm-comparison.md)"
+poetry run bandit-cli approve --version-id thompson_sampling_80375476 --approver "Sostenes Souza" --reason "Politica ja validada nas Etapas 3-4 (reports/algorithm-comparison.md)"
 ```
 
 ```json
@@ -172,7 +172,7 @@ poetry run bandit-cli approve --version-id thompson_sampling_80375476 --approver
   },
   "notes": "Formalizacao da politica de producao atual no registro",
   "status": "approved",
-  "approved_by": "Grupo 96",
+  "approved_by": "Sostenes Souza",
   "approved_at": "2026-07-08T02:27:55.883018+00:00",
   "approval_reason": "Politica ja validada nas Etapas 3-4 (reports/algorithm-comparison.md)",
   "approved_via_override": false
@@ -199,7 +199,7 @@ poetry run bandit-cli promote --version-id thompson_sampling_80375476
     },
     "notes": "Formalizacao da politica de producao atual no registro",
     "status": "approved",
-    "approved_by": "Grupo 96",
+    "approved_by": "Sostenes Souza",
     "approved_at": "2026-07-08T02:27:55.883018+00:00",
     "approval_reason": "Politica ja validada nas Etapas 3-4 (reports/algorithm-comparison.md)",
     "approved_via_override": false
@@ -245,7 +245,7 @@ tentativa de aprovação.
 Tentativa de aprovar `linucb_50db7752` sem `--override`:
 
 ```bash
-poetry run bandit-cli approve --version-id linucb_50db7752 --approver "Grupo 96" --reason "tentativa sem override"
+poetry run bandit-cli approve --version-id linucb_50db7752 --approver "Sostenes Souza" --reason "tentativa sem override"
 ```
 
 ```json
@@ -262,7 +262,7 @@ candidato — ver decisão abaixo), o mesmo candidato foi aprovado com
 decisão de negócio:
 
 ```bash
-poetry run bandit-cli approve --version-id linucb_50db7752 --approver "Grupo 96" --reason "Override apenas para fins de demonstracao do mecanismo de aprovacao excepcional: mean_regret 0.037352 excede o teto absoluto (0.03) e a tolerancia de regressao vs. a politica ativa (10%). Decisao do grupo: NAO promover este candidato para producao; pivotar para uma nova hipotese (Thompson Sampling com priors mais fracos)." --override
+poetry run bandit-cli approve --version-id linucb_50db7752 --approver "Sostenes Souza" --reason "Override apenas para fins de demonstracao do mecanismo de aprovacao excepcional: mean_regret 0.037352 excede o teto absoluto (0.03) e a tolerancia de regressao vs. a politica ativa (10%). Decisao do grupo: NAO promover este candidato para producao; pivotar para uma nova hipotese (Thompson Sampling com priors mais fracos)." --override
 ```
 
 ```json
@@ -278,7 +278,7 @@ poetry run bandit-cli approve --version-id linucb_50db7752 --approver "Grupo 96"
   },
   "notes": "Hipotese: LinUCB conservador para reduzir variancia de exposicao",
   "status": "approved",
-  "approved_by": "Grupo 96",
+  "approved_by": "Sostenes Souza",
   "approved_at": "2026-07-08T02:28:55.569470+00:00",
   "approval_reason": "Override apenas para fins de demonstracao do mecanismo de aprovacao excepcional: mean_regret 0.037352 excede o teto absoluto (0.03) e a tolerancia de regressao vs. a politica ativa (10%). Decisao do grupo: NAO promover este candidato para producao; pivotar para uma nova hipotese (Thompson Sampling com priors mais fracos).",
   "approved_via_override": true
@@ -317,7 +317,7 @@ tolerância de 10%). Aprovação (sem necessidade de override, já que o status
 é `pending_approval`, não `rejected`) e promoção:
 
 ```bash
-poetry run bandit-cli approve --version-id thompson_sampling_ea40a2b5 --approver "Grupo 96" --reason "Passou nos criterios de promocao, regret dentro da tolerancia"
+poetry run bandit-cli approve --version-id thompson_sampling_ea40a2b5 --approver "Sostenes Souza" --reason "Passou nos criterios de promocao, regret dentro da tolerancia"
 ```
 
 ```json
@@ -333,7 +333,7 @@ poetry run bandit-cli approve --version-id thompson_sampling_ea40a2b5 --approver
   },
   "notes": "Hipotese: priors mais fracos para convergencia mais rapida em segmentos novos",
   "status": "approved",
-  "approved_by": "Grupo 96",
+  "approved_by": "Sostenes Souza",
   "approved_at": "2026-07-08T02:29:13.874490+00:00",
   "approval_reason": "Passou nos criterios de promocao, regret dentro da tolerancia",
   "approved_via_override": false
@@ -362,7 +362,7 @@ poetry run bandit-cli promote --version-id thompson_sampling_ea40a2b5
     },
     "notes": "Hipotese: priors mais fracos para convergencia mais rapida em segmentos novos",
     "status": "approved",
-    "approved_by": "Grupo 96",
+    "approved_by": "Sostenes Souza",
     "approved_at": "2026-07-08T02:29:13.874490+00:00",
     "approval_reason": "Passou nos criterios de promocao, regret dentro da tolerancia",
     "approved_via_override": false
@@ -444,7 +444,7 @@ poetry run bandit-cli rollback
     },
     "notes": "Formalizacao da politica de producao atual no registro",
     "status": "approved",
-    "approved_by": "Grupo 96",
+    "approved_by": "Sostenes Souza",
     "approved_at": "2026-07-08T02:27:55.883018+00:00",
     "approval_reason": "Politica ja validada nas Etapas 3-4 (reports/algorithm-comparison.md)",
     "approved_via_override": false
@@ -475,7 +475,7 @@ poetry run bandit-cli policy-status
       },
       "notes": "Formalizacao da politica de producao atual no registro",
       "status": "approved",
-      "approved_by": "Grupo 96",
+      "approved_by": "Sostenes Souza",
       "approved_at": "2026-07-08T02:27:55.883018+00:00",
       "approval_reason": "Politica ja validada nas Etapas 3-4 (reports/algorithm-comparison.md)",
       "approved_via_override": false
@@ -494,7 +494,7 @@ poetry run bandit-cli policy-status
       },
       "notes": "Formalizacao da politica de producao atual no registro",
       "status": "approved",
-      "approved_by": "Grupo 96",
+      "approved_by": "Sostenes Souza",
       "approved_at": "2026-07-08T02:27:55.883018+00:00",
       "approval_reason": "Politica ja validada nas Etapas 3-4 (reports/algorithm-comparison.md)",
       "approved_via_override": false
@@ -511,7 +511,7 @@ poetry run bandit-cli policy-status
       },
       "notes": "Hipotese: LinUCB conservador para reduzir variancia de exposicao",
       "status": "approved",
-      "approved_by": "Grupo 96",
+      "approved_by": "Sostenes Souza",
       "approved_at": "2026-07-08T02:28:55.569470+00:00",
       "approval_reason": "Override apenas para fins de demonstracao do mecanismo de aprovacao excepcional: mean_regret 0.037352 excede o teto absoluto (0.03) e a tolerancia de regressao vs. a politica ativa (10%). Decisao do grupo: NAO promover este candidato para producao; pivotar para uma nova hipotese (Thompson Sampling com priors mais fracos).",
       "approved_via_override": true
@@ -528,7 +528,7 @@ poetry run bandit-cli policy-status
       },
       "notes": "Hipotese: priors mais fracos para convergencia mais rapida em segmentos novos",
       "status": "approved",
-      "approved_by": "Grupo 96",
+      "approved_by": "Sostenes Souza",
       "approved_at": "2026-07-08T02:29:13.874490+00:00",
       "approval_reason": "Passou nos criterios de promocao, regret dentro da tolerancia",
       "approved_via_override": false

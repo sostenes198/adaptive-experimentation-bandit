@@ -1,6 +1,6 @@
 # Relatório Técnico — Plataforma de Experimentação Adaptativa
 
-**Datathon 7MLET — Grupo 96**
+*Projeto originado no Datathon 7MLET (Pós-Tech FIAP).*
 
 ## 1. Problema
 

@@ -61,7 +61,7 @@ def test_approve_then_promote_sets_active_version(tmp_path):
     registry = PolicyRegistry(tmp_path / "registry")
     version_id = registry.save_candidate(_StubPolicy("arm_a"), algorithm="linucb", metrics={}, notes="")
 
-    registry.approve(version_id, approver="Grupo 96", reason="baseline inicial")
+    registry.approve(version_id, approver="Sostenes Souza", reason="baseline inicial")
     registry.promote(version_id)
 
     policy, active_version = registry.load_active()
@@ -74,11 +74,11 @@ def test_rollback_restores_previous_active_version(tmp_path):
     registry = PolicyRegistry(tmp_path / "registry")
 
     v1 = registry.save_candidate(_StubPolicy("arm_1"), algorithm="thompson_sampling", metrics={}, notes="v1")
-    registry.approve(v1, approver="Grupo 96", reason="v1")
+    registry.approve(v1, approver="Sostenes Souza", reason="v1")
     registry.promote(v1)
 
     v2 = registry.save_candidate(_StubPolicy("arm_2"), algorithm="thompson_sampling", metrics={}, notes="v2")
-    registry.approve(v2, approver="Grupo 96", reason="v2")
+    registry.approve(v2, approver="Sostenes Souza", reason="v2")
     registry.promote(v2)
 
     restored = registry.rollback()
@@ -90,7 +90,7 @@ def test_rollback_restores_previous_active_version(tmp_path):
 def test_rollback_to_specific_version(tmp_path):
     registry = PolicyRegistry(tmp_path / "registry")
     v1 = registry.save_candidate(_StubPolicy("arm_1"), algorithm="thompson_sampling", metrics={}, notes="v1")
-    registry.approve(v1, approver="Grupo 96", reason="v1")
+    registry.approve(v1, approver="Sostenes Souza", reason="v1")
     registry.promote(v1)
 
     restored = registry.rollback(to_version_id=v1)
@@ -112,9 +112,9 @@ def test_approve_rejected_candidate_requires_explicit_override(tmp_path):
     registry.reject(version_id, reason="falhou nos criterios")
 
     with pytest.raises(ValueError):
-        registry.approve(version_id, approver="Grupo 96", reason="tentativa sem override")
+        registry.approve(version_id, approver="Sostenes Souza", reason="tentativa sem override")
 
-    registry.approve(version_id, approver="Grupo 96", reason="override justificado", allow_override=True)
+    registry.approve(version_id, approver="Sostenes Souza", reason="override justificado", allow_override=True)
     record = registry.get_record(version_id)
     assert record["status"] == "approved"
     assert record["approved_via_override"] is True

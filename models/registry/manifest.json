@@ -17,7 +17,7 @@
       },
       "notes": "Politica base de producao - Thompson Sampling prior_strength=4.0 validada nas Etapas 3-4",
       "status": "approved",
-      "approved_by": "Grupo 96",
+      "approved_by": "Sostenes Souza",
       "approved_at": "2026-07-11T21:02:32.475637+00:00",
       "approval_reason": "Politica base validada nas Etapas 3-4. Regret 0.02497, safety rate 100%, 3520 decisoes aceitas no replay.",
       "approved_via_override": false
@@ -34,7 +34,7 @@
       },
       "notes": "Politica base de producao - Thompson Sampling prior_strength=4.0 validada nas Etapas 3-4",
       "status": "approved",
-      "approved_by": "Grupo 96",
+      "approved_by": "Sostenes Souza",
       "approved_at": "2026-07-11T21:59:15.165568+00:00",
       "approval_reason": "Politica base validada nas Etapas 3-4. Mesmas metricas da v1: regret 0.02497, safety rate 100%, 3520 decisoes aceitas. Registrada no SQLite MLflow.",
       "approved_via_override": false
@@ -68,7 +68,7 @@
       },
       "notes": "Hipotese: priors mais fracos para convergencia mais rapida em segmentos novos",
       "status": "approved",
-      "approved_by": "Grupo 96",
+      "approved_by": "Sostenes Souza",
       "approved_at": "2026-07-12T02:12:17.453254+00:00",
       "approval_reason": "Passou nos tres criterios. Prior mais fraco favorece adaptacao mais rapida. Aprovado para promocao.",
       "approved_via_override": false

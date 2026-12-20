@@ -70,7 +70,7 @@ valor uniforme esperado sob a política de logging aleatória.
 
 - Demonstrar, em ambiente de simulação com recompensas sintéticas, como uma
   abordagem de bandit contextual resolveria o problema de seleção adaptativa
-  de oferta/mensagem/canal proposto pelo desafio Datathon 7MLET.
+  de oferta/mensagem/canal proposto pelo desafio de origem do projeto (Datathon 7MLET, Pós-Tech FIAP).
 - Uso educacional/avaliativo — não uso em decisão financeira real.
 
 ## Fora de escopo
@@ -140,6 +140,6 @@ ativar uma nova versão (a seção "Métricas" deve refletir as métricas do
 `PromotionReport` da versão recém-promovida, disponíveis via
 `bandit-cli policy-status`); (2) no mínimo a cada ciclo de retreino
 documentado em `docs/mlops-lifecycle.md`, mesmo sem promoção. Responsável:
-o time que executa a promoção (Grupo 96) — a revisão é parte do próprio
+quem executa a promoção (Sostenes Souza) — a revisão é parte do próprio
 procedimento de `approve`/`promote` descrito na Etapa 7, não uma tarefa
 separada e opcional.

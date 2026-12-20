@@ -55,7 +55,7 @@ def test_get_active_policy_loads_promoted_version_from_registry(tmp_path):
 
     registry = PolicyRegistry(registry_dir)
     version_id = registry.save_candidate(promoted_policy, algorithm="thompson_sampling", metrics={}, notes="")
-    registry.approve(version_id, approver="Grupo 96", reason="teste")
+    registry.approve(version_id, approver="Sostenes Souza", reason="teste")
     registry.promote(version_id)
 
     policy, version = get_active_policy(data_dir=data_dir, registry_dir=registry_dir)

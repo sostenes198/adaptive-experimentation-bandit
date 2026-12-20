@@ -124,12 +124,12 @@ def test_retrain_rejected_candidate_cannot_be_approved_without_override(monkeypa
 
     registry = PolicyRegistry(tmp_path / "models" / "registry")
     if registry.get_record(version_id)["status"] == "rejected":
-        exit_code = main(["approve", "--version-id", version_id, "--approver", "Grupo 96", "--reason", "sem override"])
+        exit_code = main(["approve", "--version-id", version_id, "--approver", "Sostenes Souza", "--reason", "sem override"])
         assert exit_code == 1
         capsys.readouterr()
 
         exit_code = main(
-            ["approve", "--version-id", version_id, "--approver", "Grupo 96", "--reason", "override justificado", "--override"]
+            ["approve", "--version-id", version_id, "--approver", "Sostenes Souza", "--reason", "override justificado", "--override"]
         )
         assert exit_code == 0
         assert registry.get_record(version_id)["approved_via_override"] is True
@@ -141,7 +141,7 @@ def test_approve_promote_and_rollback_flow(monkeypatch, tmp_path, capsys):
 
     v1 = registry.save_candidate(_StubPolicy(), algorithm="thompson_sampling", metrics={"mean_regret": 0.02}, notes="v1")
 
-    exit_code = main(["approve", "--version-id", v1, "--approver", "Grupo 96", "--reason", "baseline"])
+    exit_code = main(["approve", "--version-id", v1, "--approver", "Sostenes Souza", "--reason", "baseline"])
     assert exit_code == 0
     capsys.readouterr()
 
@@ -156,7 +156,7 @@ def test_approve_promote_and_rollback_flow(monkeypatch, tmp_path, capsys):
     assert status["status"]["active_version"] == v1
 
     v2 = registry.save_candidate(_StubPolicy(), algorithm="thompson_sampling", metrics={"mean_regret": 0.021}, notes="v2")
-    main(["approve", "--version-id", v2, "--approver", "Grupo 96", "--reason", "v2"])
+    main(["approve", "--version-id", v2, "--approver", "Sostenes Souza", "--reason", "v2"])
     capsys.readouterr()
     main(["promote", "--version-id", v2])
     capsys.readouterr()

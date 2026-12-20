@@ -109,7 +109,7 @@ def render_audit_log_tab() -> None:
 
 
 def main() -> None:
-    st.set_page_config(page_title="Bandit Platform - Datathon 7MLET", layout="wide")
+    st.set_page_config(page_title="Adaptive Experimentation Platform", layout="wide")
     st.title("Plataforma de Experimentacao Adaptativa")
 
     tab_decision, tab_assistant, tab_audit = st.tabs(["Decisao", "Assistente", "Log de Auditoria"])
