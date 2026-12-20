@@ -1,5 +1,7 @@
 **English** | [Português (Brasil)](README.pt-BR.md)
 
+<img src="docs/assets/banner.png" alt="Adaptive experimentation. Contextual bandits, offline evaluation and a decision API." width="100%">
+
 # Adaptive Experimentation Platform — Contextual Multi-Armed Bandits & MLOps
 
 [![CI](https://github.com/sostenes198/adaptive-experimentation-bandit/actions/workflows/ci.yml/badge.svg)](https://github.com/sostenes198/adaptive-experimentation-bandit/actions/workflows/ci.yml)
