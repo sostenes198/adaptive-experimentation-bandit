@@ -18,16 +18,15 @@ venv/
 .coverage
 htmlcov/
 
-# MLflow - backend SQLite versionado para avaliação; mlruns/ é FileStore órfão
+# MLflow - local tracking backend (SQLite) and legacy file store are generated at runtime
 mlruns/
 mlartifacts/
-# mlflow.db  ← rastreado (backend SQLite com os runs de retrain)
+mlflow.db
 
-# Model registry (artefatos de políticas treinadas - versionado para avaliação)
-# models/    ← rastreado (manifest.json + .joblib das políticas)
+# Model registry (trained policy artifacts) is tracked on purpose: manifest.json + .joblib files
 
-# Logs de decisão (versionado para avaliação)
-# logs/      ← rastreado (decisions.jsonl)
+# Decision audit log (generated at runtime)
+logs/
 
 # Terraform
 infra/terraform/.terraform/
