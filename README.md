@@ -1,6 +1,6 @@
 **English** | [Português (Brasil)](README.pt-BR.md)
 
-<img src="docs/assets/banner.png" alt="Adaptive experimentation. Contextual bandits, offline evaluation and a decision API." width="100%">
+<img src="docs/assets/banner.png" alt="Adaptive experimentation. Contextual bandits, offline evaluation, a decision API and an experiment UI." width="100%">
 
 # Adaptive Experimentation Platform — Contextual Multi-Armed Bandits & MLOps
 

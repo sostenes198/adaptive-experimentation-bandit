@@ -1,6 +1,6 @@
 [English](README.md) | **Português (Brasil)**
 
-<img src="docs/assets/banner.png" alt="Experimentação adaptativa. Bandits contextuais, avaliação offline e uma API de decisão." width="100%">
+<img src="docs/assets/banner.pt-BR.png" alt="Experimentação adaptativa. Bandits contextuais, avaliação offline, uma API de decisão e uma interface." width="100%">
 
 # Plataforma de Experimentação Adaptativa — Contextual Multi-Armed Bandits & MLOps
 
