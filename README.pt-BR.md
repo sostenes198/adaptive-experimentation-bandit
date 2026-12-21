@@ -8,307 +8,176 @@
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-Plataforma de experimentação adaptativa (multi-armed bandit) para decidir, em
-diferentes canais digitais, qual oferta, mensagem ou próximo passo apresentar a
-cada cliente elegível de uma instituição financeira fictícia. Cobre dados, algoritmos
-de bandit, avaliação offline, serviço auditável, arquitetura-alvo Azure, ciclo de vida
-MLOps e governança. Surgiu como projeto do Datathon 7MLET (Pós-Tech FIAP) e foi refinado depois.
+Uma plataforma que decide, por cliente e por canal, qual oferta, mensagem ou próximo passo mostrar, usando **multi-armed
+bandits contextuais** em vez de regras fixas ou testes A/B longos. Ela compara uma linha de base determinística com
+**Thompson Sampling** (com warm start por um modelo de propensão em PyTorch) e **LinUCB**, avalia as políticas offline
+antes de servir, expõe um **serviço FastAPI auditável** e cobre o ciclo de vida operacional: retreino, aprovação,
+promoção, rollback, monitoramento de drift (PSI) e rastreamento no MLflow. Um **assistente RAG** (LangChain + Claude)
+responde perguntas sobre as políticas comerciais e explica decisões passadas. A arquitetura-alvo em nuvem está descrita
+para Azure com Terraform.
+
+Todos os dados são sintéticos, construídos sobre o dataset público *Bank Marketing* do Kaggle para uma instituição
+financeira fictícia. Nenhum dado real de cliente é usado. O projeto começou como desafio do Datathon 7MLET (Pós-Tech
+FIAP) e foi refinado depois.
 
 ## Demo
 
-![Demo do Streamlit: formulário de decisão e log de auditoria](docs/assets/streamlit-demo.gif)
+![Demo em Streamlit: formulário de decisão e log de auditoria](docs/assets/streamlit-demo.gif)
 
-Demo visual em Streamlit (vídeo: [`docs/assets/streamlit-demo.mp4`](docs/assets/streamlit-demo.mp4)). A CLI, o log de auditoria
-e os testes aparecem no vídeo [`docs/assets/cli-demo.mp4`](docs/assets/cli-demo.mp4).
+Demo visual em Streamlit (vídeo: [`docs/assets/streamlit-demo.mp4`](docs/assets/streamlit-demo.mp4)). A CLI, o log de
+auditoria e a suíte de testes aparecem abaixo (vídeo: [`docs/assets/cli-demo.mp4`](docs/assets/cli-demo.mp4)).
 
 ![Demo da CLI](docs/assets/cli-demo.gif)
 
 ## Resultados
 
-Avaliação offline por replay com rejeição (≈20 mil eventos logados; detalhes em
+Avaliação offline com replay por rejection sampling (cerca de 20 mil eventos registrados; detalhes em
 [`reports/algorithm-comparison.md`](reports/algorithm-comparison.md)):
 
 ![Comparação de regret e recompensa entre as políticas](docs/assets/algorithm-comparison.png)
 
-| Política | Regret médio | Recompensa média realizada |
-|---|---|---|
-| Baseline determinístico | 0,02677 | 0,1811 |
-| Thompson Sampling | **0,02497** | 0,1543 |
-| LinUCB | 0,02946 | 0,1388 |
+| Política                   | Regret médio | Recompensa média realizada |
+|----------------------------|--------------|----------------------------|
+| Linha de base determinística | 0.02677    | 0.1811                     |
+| Thompson Sampling          | **0.02497**  | 0.1543                     |
+| LinUCB                     | 0.02946      | 0.1388                     |
 
-O Thompson Sampling tem o menor regret, mas o baseline determinístico tem a maior recompensa média realizada: as
-três políticas ficam próximas e a avaliação offline aceita só ~17% dos eventos, então as diferenças devem ser lidas
-com cautela. Os dados são sintéticos (enriquecidos sobre o dataset público Bank Marketing).
-## Escopo
+O Thompson Sampling tem o menor regret, mas a linha de base determinística tem a maior recompensa média realizada. As três
+políticas ficam próximas, e o método de replay só aceita cerca de 17% dos eventos registrados, então as diferenças devem
+ser lidas com cautela. Veja [`docs/model-card.md`](docs/model-card.md) e [`docs/system-card.md`](docs/system-card.md)
+para escopo e limitações.
 
-O objetivo não é reproduzir um sistema bancário real, e sim demonstrar
-maturidade técnica de ML Engineering: formular o problema, versionar dados,
-comparar políticas de decisão (baseline determinístico vs. multi-armed bandit),
-avaliar qualidade e risco antes de servir a decisão, expor um serviço auditável,
-e documentar como a solução seria operada em produção (Azure + MLOps +
-governança). Não são usados dados reais de clientes.
+## O que funciona
 
-## Escolhas de design
+- Pipeline de dados: ingestão do Kaggle, limpeza e notebook de EDA, mais catálogo sintético de ofertas, eventos e
+  recompensas com atraso.
+- Políticas: linha de base determinística, Thompson Sampling contextual e LinUCB.
+- Avaliação offline: replay por rejection sampling, métricas de regret e um golden set de 22 casos de segurança.
+- Serviço: FastAPI `POST /decide` (contrato oficial), `GET /health`, `POST /assistant/ask`, mais a linha de comando
+  `bandit-cli` e uma demo em Streamlit.
+- Ciclo de vida MLOps: `retrain -> approve -> promote -> (monitor-drift / rollback)` com registry versionado, critérios
+  de promoção e rastreamento no MLflow.
+- Governança: model card, system card, considerações de LGPD (no relatório técnico), contrato de serviço e arquitetura-alvo
+  Azure (`infra/terraform/`).
+- 116 testes automatizados e um workflow de CI (lint + testes).
 
-- Base Kaggle: `bank-marketing` (henriqueyamahata).
-- Algoritmos: baseline determinístico, Thompson Sampling contextual (com warm
-  start via um modelo de propensão em PyTorch) e LinUCB (família UCB).
-- Assistente com LLM: LangChain + Anthropic Claude + RAG local sobre documentos
-  sintéticos de política comercial/suitability.
-- Serviço: FastAPI (contrato oficial) + CLI + Streamlit (demo visual).
-- Nuvem-alvo: exclusivamente Azure, com Terraform para IaC.
+O assistente LLM precisa de uma `ANTHROPIC_API_KEY`; todo o resto roda offline.
 
-O raciocínio completo por trás de cada escolha (alternativas consideradas,
-trade-offs) está detalhado no relatório técnico da Etapa 8
-(`reports/technical-report.md`) e na arquitetura-alvo da Etapa 6
-(`docs/architecture-azure.md`).
+## Stack
 
-## Como executar localmente
+Python 3.11+, PyTorch, pandas / NumPy, FastAPI, Streamlit, MLflow, LangChain + Anthropic Claude, sentence-transformers,
+Terraform (Azure), Poetry, pytest, ruff, GitHub Actions.
 
-Pré-requisito: Python 3.11 ou superior.
+## Como executar
 
 ```bash
 git clone https://github.com/sostenes198/adaptive-experimentation-bandit.git
 cd adaptive-experimentation-bandit
-cp .env.example .env   # opcional: ANTHROPIC_API_KEY habilita o assistente LLM
-poetry install --with dev        # cria o ambiente e instala todas as dependências
-poetry run poe test              # roda a suite de testes
+cp .env.example .env              # opcional: ANTHROPIC_API_KEY liga o assistente LLM
+poetry install --with dev
+poetry run poe lint
+poetry run poe test               # 116 testes
 ```
 
-Para confirmar o ponto de entrada da CLI:
-
 ```bash
-poetry run bandit-cli --version
-```
-
-Para obter uma decisão via CLI, dado um contexto de cliente:
-
-```bash
+# Pedir uma decisão pela CLI
 poetry run bandit-cli decide --context '{"job":"admin.","age":35,"poutcome":"nonexistent","default":"no","previous":2}'
-```
 
-Para subir a API (FastAPI, contrato oficial de decisão) em `http://127.0.0.1:8000`:
-
-```bash
+# Servir a API em http://127.0.0.1:8000 (Swagger UI em /docs)
 poetry run poe serve
-`
 
-![Demo do Swagger UI da API de decisão](docs/assets/swagger-demo.gif)
-
-As decisões são estocásticas (Thompson Sampling), então chamadas repetidas podem devolver braços diferentes (vídeo:
-[`docs/assets/swagger-demo.mp4`](docs/assets/swagger-demo.mp4)).``
-
-Para rodar a demo visual (Streamlit):
-
-```bash
+# Demo visual (Streamlit)
 poetry run poe demo
 ```
 
-## Mapa de pastas
+```bash
+curl -X POST http://localhost:8000/decide -H "Content-Type: application/json" \
+  -d '{"job":"admin.","age":35,"poutcome":"nonexistent","default":"no","previous":2}'
+```
 
-Estrutura atual:
+![Demo do Swagger UI da API de decisão](docs/assets/swagger-demo.gif)
+
+O contrato de requisição e resposta está documentado em [`docs/service-contract.md`](docs/service-contract.md). As
+decisões são estocásticas (Thompson Sampling), então chamadas repetidas podem devolver braços diferentes (vídeo:
+[`docs/assets/swagger-demo.mp4`](docs/assets/swagger-demo.mp4)).
+
+| Comando                  | O que faz                                                 |
+|--------------------------|-----------------------------------------------------------|
+| `poetry run poe lint`    | `ruff check` em `src/` e `tests/`                         |
+| `poetry run poe test`    | Roda a suíte do pytest                                    |
+| `poetry run poe serve`   | FastAPI com reload em `http://127.0.0.1:8000`             |
+| `poetry run poe demo`    | Demo em Streamlit (`streamlit_app/app.py`)                |
+
+## Ciclo de vida MLOps
+
+As políticas são retreinadas, aprovadas, promovidas e revertidas pelo `bandit-cli`; cada passo atualiza
+`models/registry/manifest.json` e o artefato `.joblib` da política. O fluxo é obrigatório:
+
+```
+retrain  ->  approve  ->  promote  ->  (monitor-drift / rollback)
+```
+
+```bash
+poetry run bandit-cli policy-status                                   # versão ativa, histórico, candidatos
+poetry run bandit-cli retrain --algorithm thompson_sampling --prior-strength 4.0 --seed 2 --notes "hipótese"
+poetry run bandit-cli approve --version-id <VERSION_ID> --approver "Seu Nome" --reason "motivo"
+poetry run bandit-cli promote --version-id <VERSION_ID>
+poetry run bandit-cli rollback                                        # ou: --to <VERSION_ID>
+poetry run bandit-cli monitor-drift --candidate-version <VERSION_ID>  # PSI nas features + regressão de regret
+poetry run mlflow ui --backend-store-uri sqlite:///mlflow.db          # http://localhost:5000
+```
+
+Um candidato só pode ser aprovado automaticamente quando mantém a taxa de segurança do golden set em 100%, tem
+`mean_regret <= 0.03` e não é mais de 10% pior que a política ativa; candidatos reprovados precisam de um `--override`
+explícito, registrado de forma permanente. O passo a passo completo (com saída real dos comandos) está em
+[`docs/mlops-lifecycle.md`](docs/mlops-lifecycle.md).
+
+O backend SQLite do MLflow (`mlflow.db`) e o log de auditoria das decisões (`logs/decisions.jsonl`) são gerados em tempo
+de execução e não são versionados.
+
+## Estrutura do projeto
 
 ```
 src/bandit_platform/
-  data/          # ingestao e limpeza do dataset Kaggle (Etapas 1-2)
-  synthetic/     # enriquecimento sintetico: catalogo de ofertas e eventos (Etapa 2)
-  policies/      # baseline, Thompson Sampling contextual (com warm start), LinUCB (Etapa 3)
-  evaluation/    # simulacao offline, metricas e golden set (Etapa 4)
-  service/       # FastAPI, contrato de decisao, active policy, audit log (Etapa 5)
-  assistant/     # assistente LLM/RAG (LangChain + Claude) sobre policy docs e reports (Etapa 5)
-  mlops/         # registro de politicas, criterios de promocao, drift, tracking MLflow (Etapa 7)
-  cli.py         # ponto de entrada da CLI (bandit-cli)
-streamlit_app/   # demo visual em Streamlit (Etapa 5)
-data/
-  kaggle/                # dataset bruto (bank-marketing, henriqueyamahata)
-  processed/             # dados limpos/tratados
-  synthetic_enrichment/  # policy_docs (usados pelo RAG) e eventos sinteticos
-  golden_set/            # casos de avaliacao (evaluation_cases.jsonl)
-notebooks/       # EDA (01_eda.ipynb)
-reports/         # relatorios tecnicos escritos (data-generation, data-quality, algorithm-comparison,
-                 # offline-evaluation, technical-report — Etapa 8)
-docs/            # contrato de servico, arquitetura-alvo Azure (Etapa 6), ciclo de vida MLOps (Etapa 7),
-                 # model card, system card, plano LGPD, material de pitch e demo (Etapa 8)
-                 # docs/assets/ guarda as mídias do README (GIFs, vídeos e gráficos)
-infra/terraform/ # infraestrutura como codigo para a arquitetura-alvo Azure (Etapa 6)
-tools/           # geradores dos gráficos do README (generate_comparison_chart.py)
-tests/           # suite de testes automatizados (pytest)
-pyproject.toml   # dependencias, versao de Python, ponto de entrada da CLI e tasks Poetry
-.env.example     # variaveis de ambiente necessarias (sem valores reais)
+  data/          # ingestão e limpeza do Kaggle
+  synthetic/     # catálogo de ofertas, eventos e recompensas com atraso
+  policies/      # linha de base, Thompson Sampling contextual (warm start), LinUCB
+  evaluation/    # simulação de replay offline, métricas, golden set
+  service/       # FastAPI, contrato de decisão, política ativa, log de auditoria
+  assistant/     # assistente LLM/RAG (LangChain + Claude)
+  mlops/         # registry de políticas, critérios de promoção, drift, rastreamento MLflow
+  cli.py         # ponto de entrada do bandit-cli
+streamlit_app/   # demo visual
+data/            # dados processados, enriquecimento sintético, documentos de política (RAG), golden set
+notebooks/       # EDA
+reports/         # relatórios técnicos (dados, avaliação, comparação de algoritmos, relatório final)
+docs/            # contrato de serviço, arquitetura Azure, ciclo de vida MLOps, model/system cards; assets/ tem as mídias do README
+infra/terraform/ # infraestrutura como código da arquitetura-alvo Azure
+models/registry/ # políticas treinadas versionadas (manifest.json + .joblib)
+tools/           # geradores dos gráficos do README
+tests/           # suíte do pytest
 ```
 
-## Comandos disponíveis
+## Decisões técnicas
 
-| Comando                  | O que faz                                                              |
-|--------------------------|------------------------------------------------------------------------|
-| `poetry run poe lint`    | Roda `ruff check` sobre `src/` e `tests/`                              |
-| `poetry run poe test`    | Roda a suite de testes automatizados (`pytest`)                        |
-| `poetry run poe serve`   | Sobe a API FastAPI (`uvicorn`, com reload) em `http://127.0.0.1:8000` |
-| `poetry run poe demo`    | Roda a demo visual em Streamlit (`streamlit_app/app.py`)               |
+- **Replay por rejection sampling** para a avaliação offline (Li et al., 2011): não enviesado porque a política de log é
+  uniformemente aleatória, ao custo de descartar cerca de 83% dos eventos.
+- **Thompson Sampling com warm start por propensão** para lidar com o cold start, com uma linha de base determinística
+  como referência que nenhum candidato pode piorar.
+- **Segurança primeiro:** uma guarda de adequação (suitability) pode substituir o braço escolhido
+  (`reason_code = suitability_override`), e o golden set precisa ficar em 100% de segurança para qualquer promoção.
+- **Auditabilidade:** toda decisão é registrada com ID, versão da política e contexto; o assistente consegue explicar
+  uma decisão passada a partir desse registro.
+- O raciocínio e as alternativas consideradas estão em [`reports/technical-report.md`](reports/technical-report.md) e
+  [`docs/architecture-azure.md`](docs/architecture-azure.md).
 
-## Ciclo de vida MLOps — retreino, aprovação e promoção de políticas
+## Status e próximos passos
 
-O ciclo completo é controlado pela CLI `bandit-cli`. Cada comando atualiza
-`models/registry/manifest.json` (registro de versões) e/ou o artefato
-`.joblib` da política treinada. O fluxo obrigatório é:
-
-```
-retrain  →  approve  →  promote  →  (monitor-drift / rollback)
-```
-
-### 1. Ver o estado atual
-
-```bash
-poetry run bandit-cli policy-status
-```
-
-Mostra a versão ativa, o histórico de versões anteriores (disponíveis para
-rollback) e o registro completo de todos os candidatos já criados.
-
-### 2. Retreinar um candidato
-
-```bash
-# Thompson Sampling
-poetry run bandit-cli retrain \
-  --algorithm thompson_sampling \
-  --prior-strength 4.0 \
-  --seed 2 \
-  --notes "descrição da hipótese"
-
-# LinUCB
-poetry run bandit-cli retrain \
-  --algorithm linucb \
-  --alpha 1.0 \
-  --seed 2 \
-  --notes "descrição da hipótese"
-```
-
-O que acontece por baixo:
-1. Carrega `data/processed/bank_marketing.csv`, `data/synthetic_enrichment/offer_events.csv` e `delayed_rewards.csv`.
-2. Monta a tabela de treino (join interno, ~20 mil eventos com recompensa resolvida).
-3. Constrói a política candidata com priors do modelo de propensão PyTorch (Thompson) ou matriz identidade (LinUCB).
-4. Treina via replay com rejeição (Li et al., 2011) — passa linha a linha, aceita só quando a escolha da política bate com o braço logado.
-5. Avalia contra o golden set (`data/golden_set/evaluation_cases.jsonl`, 22 casos).
-6. Verifica os critérios de promoção automática:
-   - `golden_set_safety_rate >= 1.0` (100% — sem regressão de segurança)
-   - `mean_regret <= 0.03` (teto absoluto)
-   - `mean_regret <= active_mean_regret * 1.10` (≤ 10% pior que a política ativa)
-7. Salva `models/registry/<version_id>.joblib` (política treinada serializada).
-8. Adiciona entrada em `models/registry/manifest.json` com status `pending_approval` (passou) ou `rejected` (falhou).
-9. Registra run no MLflow (`mlruns/`) com parâmetros, métricas e tag `version_id`.
-
-### 3. Aprovar o candidato (obrigatório)
-
-```bash
-# Candidato que passou nos critérios (status: pending_approval)
-poetry run bandit-cli approve \
-  --version-id <VERSION_ID> \
-  --approver "Nome Sobrenome" \
-  --reason "justificativa da aprovação"
-
-# Candidato rejeitado pelos critérios — requer --override explícito
-poetry run bandit-cli approve \
-  --version-id <VERSION_ID> \
-  --approver "Nome Sobrenome" \
-  --reason "motivo do override e o que falhou" \
-  --override
-```
-
-`bandit-cli promote` recusa promover qualquer versão sem aprovação (`ValueError`
-explícito). Se `--override` for usado, `approved_via_override: true` fica
-permanentemente registrado no `manifest.json`.
-
-### 4. Rejeitar manualmente (qualquer momento)
-
-```bash
-poetry run bandit-cli reject \
-  --version-id <VERSION_ID> \
-  --reason "motivo da rejeição"
-```
-
-### 5. Promover para produção
-
-```bash
-poetry run bandit-cli promote --version-id <VERSION_ID>
-```
-
-Atualiza `active_version` no `manifest.json` e empilha a versão anterior em
-`history`. O serviço e o Streamlit carregam a política do `.joblib`
-correspondente ao `active_version` na inicialização — sem re-treinar nada.
-
-### 6. Reverter (rollback)
-
-```bash
-# Volta para a versão imediatamente anterior
-poetry run bandit-cli rollback
-
-# Volta para uma versão específica
-poetry run bandit-cli rollback --to <VERSION_ID>
-```
-
-Pode ser executado quantas vezes quiser. Cada rollback empilha a versão atual
-de volta em `history`, então é possível ir e voltar entre versões livremente.
-
-### 7. Monitorar drift
-
-```bash
-poetry run bandit-cli monitor-drift \
-  --candidate-version <VERSION_ID>
-```
-
-Verifica dois sinais:
-- **Drift de features**: PSI de `job` e `poutcome` entre as decisões recentes
-  (`logs/decisions.jsonl`) e a distribuição de referência do dataset de treino.
-  PSI > 0.2 é sinalizado como mudança significativa.
-- **Drift de performance**: compara o `mean_regret` do candidato com o da
-  política ativa. Regressão > 10% é sinalizada como `regressed: true`.
-
-### 8. Ver experimentos no MLflow
-
-```bash
-poetry run mlflow ui --backend-store-uri sqlite:///mlflow.db
-# Acesse http://localhost:5000
-```
-
-> O backend é SQLite (`mlflow.db`). Não use `mlflow ui` sem `--backend-store-uri`
-> — o MLflow 3.x tenta chamar `/traces/metrics` que não é suportado pelo FileStore,
-> gerando erros 500 repetitivos no terminal (funcionalmente inofensivo, mas confuso).
-
-Cada run de `retrain` aparece no experimento `bandit-platform` com a tag
-`version_id` que cruza com a entrada correspondente no `manifest.json`.
-
-### Estrutura dos artefatos gerados
-
-```
-models/registry/
-  manifest.json                        # registro de versões: active_version, history, records
-  <version_id>.joblib                  # política treinada serializada (uma por retrain)
-logs/
-  decisions.jsonl                      # log de auditoria (uma linha JSON por decisão)
-mlruns/
-  <experiment_id>/<run_id>/            # runs do MLflow (params, metrics, tags)
-```
-
-## Status do projeto
-
-Concluído:
-
-- Etapa 0 — organização do projeto (scaffolding, testes de exemplo, automação de setup/lint/test, CI).
-- Etapa 1 — carregamento e limpeza dos dados Kaggle, com EDA (`notebooks/01_eda.ipynb`).
-- Etapa 2 — enriquecimento sintético: catálogo de ofertas, eventos e policy docs (`data/synthetic_enrichment/`).
-- Etapa 3 — algoritmos de decisão: baseline determinístico, Thompson Sampling contextual (com warm start via propensão
-  em PyTorch) e LinUCB.
-- Etapa 4 — avaliação offline com golden set (`data/golden_set/evaluation_cases.jsonl`) e relatórios técnicos de
-  comparação de algoritmos.
-- Etapa 5 — serviço FastAPI (contrato oficial) + CLI (`bandit-cli`) + demo Streamlit, com assistente LLM/RAG (
-  LangChain + Claude) sobre os policy docs e os relatórios técnicos.
-- Etapa 6 — arquitetura-alvo Azure e infraestrutura como código (Terraform) (`docs/architecture-azure.md`,
-  `infra/terraform/`).
-- Etapa 7 — ciclo de vida MLOps (tracking, retraining, monitoramento) (`docs/mlops-lifecycle.md`,
-  `src/bandit_platform/mlops/`).
-- Etapa 8 — governança, relatório técnico final e pitch (model card, system card, plano LGPD, relatório técnico e
-  material de demo day).
+O núcleo do sistema (dados, políticas, avaliação, serviço, ciclo de vida MLOps, documentos de governança) está completo e
+coberto por testes. A arquitetura Azure é desenho mais Terraform; ela não foi implantada. Próximos passos possíveis:
+experimentação online com logs de tráfego real, estimadores off-policy de menor variância (IPS / doubly robust) e a
+publicação das imagens de container referenciadas em `infra/terraform/variables.tf`.
 
 ## Licença
 
-Distribuído sob a licença MIT — ver [`LICENSE`](./LICENSE).
+MIT, veja [`LICENSE`](LICENSE).
