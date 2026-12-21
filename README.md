@@ -1,6 +1,6 @@
 **English** | [Português (Brasil)](README.pt-BR.md)
 
-<img src="docs/assets/banner.png" alt="Adaptive experimentation. Contextual bandits, offline evaluation, a decision API and an experiment UI." width="100%">
+<img src="docs/assets/banner.png" alt="Adaptive experimentation. Thompson Sampling, LinUCB, FastAPI, MLflow, RAG. Contextual bandits with offline replay evaluation, an auditable decision API, a promote and rollback lifecycle and a RAG assistant." width="100%">
 
 # Adaptive Experimentation Platform — Contextual Multi-Armed Bandits & MLOps
 
